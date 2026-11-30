@@ -226,8 +226,19 @@ def slide(photos, n, text_y):
     return img
 
 
-def group(photos, layout):
-    """Decide quante foto per slide. Ritorna una lista di slide (liste di 1 o 2 foto)."""
+def group(photos, layout, groups=None):
+    """Decide quante foto per slide. Ritorna una lista di slide (liste di 1 o 2 foto).
+    groups = es. [1, 2, 2, 1]: composizione esplicita, slide per slide (vince su layout)."""
+    if groups:
+        if sum(groups) != len(photos) or any(g not in (1, 2) for g in groups):
+            raise SystemExit(f'--groups {groups}: la somma deve essere {len(photos)} e ogni valore 1 o 2')
+        slides, i = [], 0
+        for g in groups:
+            slides.append(photos[i:i + g])
+            i += g
+        if len(slides) > MAX_SLIDES_INNER:
+            WARN.append(f'{len(slides)} slide interne: più del solito massimo ({MAX_SLIDES_INNER}), lasciate tutte perché scelte da Serena')
+        return slides
     if layout == 'auto':
         layout = '1' if len(photos) <= AUTO_MAX_SINGLE else '2'
     per = int(layout)
@@ -275,6 +286,8 @@ def main():
     ap.add_argument('--cta', choices=list(CTA))
     ap.add_argument('--layout', choices=['auto', '1', '2'], default='auto',
                     help='foto per slide: auto (in base al numero), 1 o 2')
+    ap.add_argument('--groups', help='composizione esplicita: quante foto in ogni slide, es. "1,2,2,1" '
+                                     '(le foto si passano in ordine; vince su --layout)')
     ap.add_argument('--text-y', type=int, default=600, help='altezza del primo box in copertina (0-1350)')
     ap.add_argument('--slide-text-y', type=int, default=880,
                     help='altezza del testo sulle slide interne (0-1350)')
@@ -286,9 +299,10 @@ def main():
         return
     if not (a.out and a.cover and a.hook and a.cta):
         ap.error('servono --out, --cover, --hook e --cta')
+    groups = [int(x) for x in a.groups.split(',')] if a.groups else None
+    slides = group([parse_photo(p) for p in a.photos], a.layout, groups)   # valida prima di generare
     os.makedirs(a.out, exist_ok=True)
     cover(a.cover, a.hook.split('|'), a.tag, a.text_y).save(os.path.join(a.out, '01.jpg'), quality=92)
-    slides = group([parse_photo(p) for p in a.photos], a.layout)
     n = 1
     for s in slides:
         n += 1

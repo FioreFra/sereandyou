@@ -29,7 +29,7 @@ Poi elenca le immagini sciolte (jpg/png/webp) e scaricale con `download_file_con
 - **Scarta** le foto con watermark o scritte visibili (es. "© www.sito.com"), quelle duplicate o sgranate, e segnalale. Non scartare una foto che Serena ha scelto esplicitamente (copertina, numerata o citata nelle ISTRUZIONI): usala e segnala il problema.
 - **Copertina**: quella indicata da Serena; altrimenti scegli tu un outfit intero ben visibile, con viso o atteggiamento d'impatto e una zona centrale tranquilla per il testo.
 - **Ordine**: quello indicato da Serena; altrimenti ordina per varietà, alternando colori e tipi di capo.
-- **Foto per slide**: quelle indicate da Serena; altrimenti `--layout auto`, cioè 1 foto per slide fino a 10 foto interne e 2 foto per slide oltre le 10. In ogni caso al massimo **10 slide interne**: con 2 per slide entrano fino a 20 outfit.
+- **Foto per slide**: se Serena ha composto le slide (numeri nei nomi o `slide N:` nelle ISTRUZIONI), usa `--groups`. Se ha scritto `1 foto per slide` o `2 foto per slide`, usa `--layout 1` o `--layout 2`. Altrimenti `--layout auto`: 1 foto per slide fino a 10 foto interne, 2 foto per slide oltre le 10. Senza composizione esplicita, al massimo **10 slide interne**: con 2 per slide entrano fino a 20 outfit.
 - Annota in breve i capi visibili in ogni foto. Ti servono per il copy, e non devi inventare nulla che non si veda (materiali, marchi, prezzi).
 
 ### 3. Proponi gli hook: STOP per la validazione
@@ -80,7 +80,12 @@ Serena non usa la chat: le sue indicazioni arrivano **dalla cartella del post su
 
 **1. Nomi delle foto** (le rinomina dall'app Drive del telefono):
 - **Copertina**: la foto il cui nome inizia con `COPERTINA` (maiuscole o minuscole, es. `copertina.jpg`).
-- **Ordine**: le foto il cui nome inizia con un numero (`1`, `02`, `3 - …`) vanno in quell'ordine. Le foto senza numero vanno dopo, in ordine scelto da te.
+- **Foto → slide**: il numero all'inizio del nome è il **numero della slide dopo la copertina** (`1` = prima slide dopo la copertina, `2` = seconda…).
+  - **Due foto con lo stesso numero** vanno **insieme nella stessa slide**, affiancate. A sinistra va quella con `a` (`3a`), a destra quella con `b` (`3b`). Se le lettere mancano, ordinale per nome.
+  - Una slide non può avere più di 2 foto: se ce ne sono 3 o più con lo stesso numero, usa le prime 2 e segnala le altre.
+  - I numeri possono saltare (`1, 2, 5`): conta solo l'ordine.
+  - **Se Serena ha numerato almeno una foto**, il carosello è composto **solo dalle foto numerate**. Quelle senza numero (esclusa la copertina) **non si usano** e vanno elencate in `NOTE.txt`, salvo che nelle ISTRUZIONI ci sia `usa anche le altre`: in quel caso le aggiungi dopo, con il layout automatico.
+  - Nello script, una composizione esplicita si passa con `--groups`: passa le foto nell'ordine delle slide e indica quante foto ha ciascuna slide. Es. slide 1 = una foto, slide 2 = `2a`+`2b`, slide 3 = una foto → `--groups 1,2,1`.
 - **Testo sulla slide**: il testo dopo ` - ` nel nome è l'**indicazione** di cosa scrivere su quella slide. Es. `3 - il mio preferito.jpg`. `copertina - …` non ha effetto, perché la copertina ha già l'hook. Nomi di file lunghi possono arrivare troncati o con `%C3%A0` al posto delle lettere accentate: ricostruisci il testo in modo sensato.
 
 **Come trattare i testi delle slide** (sia dai nomi delle foto sia dal file ISTRUZIONI):
@@ -97,7 +102,8 @@ Serena non usa la chat: le sue indicazioni arrivano **dalla cartella del post su
 - `testo foto 3: …` → testo su quella slide (le foto si citano con il numero del loro nome)
 - `testo su tutte: …` / `scrivi tu i testi delle slide: tema …` → scrivi tu un testo per ogni slide, seguendo l'indicazione
 - `testi esatti` → non migliorare i testi, usali così come sono scritti
-- `non usare foto 5`, `metti la 4 e la 7 nella stessa slide`, `nel copy cita il cappotto cammello`, ecc.
+- `slide 3: foto 4 e foto 7` / `metti la 4 e la 7 nella stessa slide` → composizione esplicita (le foto si citano con il numero che hanno nel nome; vince sui numeri dei nomi)
+- `non usare foto 5`, `usa anche le altre`, `nel copy cita il cappotto cammello`, ecc.
 Se un'indicazione non è chiara o non si può fare (es. "testo animato"), non bloccarti: fai il resto e segnalala nel riepilogo e in `NOTE.txt`.
 
 **3. Nel riepilogo / `NOTE.txt`** elenca le indicazioni di Serena che hai applicato e quelle che non hai potuto applicare, così lei capisce subito cosa è successo.
