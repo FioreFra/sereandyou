@@ -1,6 +1,6 @@
 ---
 name: carosello-tiktok
-description: Prepara i caroselli TikTok di Sere&You dalle cartelle foto su Google Drive. Propone gli hook, fa validare la scelta, compone copertina, un outfit per slide e slide finale (alternando "Seguimi" e "canale WhatsApp"), scrive copy e hashtag e carica tutto su Drive in una cartella PRONTO. Usala quando l'utente chiede di "preparare i post", "fare i caroselli", "generare i post TikTok" o simili.
+description: Prepara i caroselli TikTok di Sere&You dalle cartelle foto su Google Drive. Legge le indicazioni lasciate da Serena su Drive (copertina, ordine, testi, 1 o 2 foto per slide), propone gli hook, compone copertina, slide e slide finale (alternando "Seguimi" e "canale WhatsApp"), scrive copy e hashtag e carica tutto su Drive in una cartella PRONTO. Usala quando l'utente chiede di "preparare i post", "fare i caroselli", "generare i post TikTok" o simili.
 ---
 
 # Carosello TikTok Sere&You
@@ -23,11 +23,13 @@ Un post è **da preparare** se:
 
 Mostra all'utente l'elenco (data + nome) e chiedi conferma se i post sono più di 3.
 
-### 2. Guarda le foto
-Per ogni post, elenca le immagini sciolte (jpg/png/webp) e scaricale con `download_file_content`. Il risultato indica il percorso locale del file salvato: annotalo per lo script.
-- **Scarta** le foto con watermark o scritte visibili (es. "© www.sito.com"), quelle duplicate o sgranate, e segnalale all'utente.
-- Scegli la **copertina**: outfit intero ben visibile, viso o atteggiamento d'impatto, e una zona centrale tranquilla dove mettere il testo.
-- Ordina le altre per varietà, alternando colori e tipi di capo. Massimo **10 outfit interni** (11-12 slide in totale), salvo indicazione diversa.
+### 2. Leggi le indicazioni di Serena e guarda le foto
+Prima di tutto leggi le **indicazioni lasciate da Serena nella cartella** (vedi "Indicazioni da Drive" più sotto): hanno la precedenza sulle tue scelte.
+Poi elenca le immagini sciolte (jpg/png/webp) e scaricale con `download_file_content`. Il risultato indica il percorso locale del file salvato: annotalo per lo script.
+- **Scarta** le foto con watermark o scritte visibili (es. "© www.sito.com"), quelle duplicate o sgranate, e segnalale. Non scartare una foto che Serena ha scelto esplicitamente (copertina, numerata o citata nelle ISTRUZIONI): usala e segnala il problema.
+- **Copertina**: quella indicata da Serena; altrimenti scegli tu un outfit intero ben visibile, con viso o atteggiamento d'impatto e una zona centrale tranquilla per il testo.
+- **Ordine**: quello indicato da Serena; altrimenti ordina per varietà, alternando colori e tipi di capo.
+- **Foto per slide**: quelle indicate da Serena; altrimenti `--layout auto`, cioè 1 foto per slide fino a 10 foto interne e 2 foto per slide oltre le 10. In ogni caso al massimo **10 slide interne**: con 2 per slide entrano fino a 20 outfit.
 - Annota in breve i capi visibili in ogni foto. Ti servono per il copy, e non devi inventare nulla che non si veda (materiali, marchi, prezzi).
 
 ### 3. Proponi gli hook: STOP per la validazione
@@ -52,12 +54,17 @@ Se prepari più post insieme, alterna anche tra di loro, in ordine di data.
 python3 .claude/skills/carosello-tiktok/scripts/render.py \
   --out <cartella_output> --cover "<foto_copertina>@0.05,0.97,0.5" \
   --hook "Riga 1…|Riga 2 🤣" --tag "Inverno 2027  Over 40" --cta segui|whatsapp \
-  "<foto2>@0.08,0.95,0.52" "<foto3>@0.0,0.99,0.5" ...
+  --layout auto|1|2 \
+  "<foto2>@0.08,0.95,0.52" "<foto3>@0.0,0.99,0.5::Testo sulla slide 😍" ...
 ```
-Lo script stampa `ATTENZIONE` per le foto ingrandite più di 2,2 volte, che potrebbero risultare sgranate: segnalale all'utente.
+- `::testo` dopo una foto scrive quel testo sulla sua slide: box nero, serif bianco, come la copertina. Va a capo da solo; con `|` puoi forzare l'a capo. Nelle slide con 2 foto, ogni foto ha il suo testo sulla propria metà.
+- L'altezza del testo sulle slide interne si cambia con `--slide-text-y` (default 880, sulle gambe). Se copre un dettaglio importante, prova per esempio 150 (in alto) o 1050 (più in basso).
+- Con `--layout 2` e un numero dispari di foto, l'ultima slide ha una foto sola.
+
+Lo script stampa `ATTENZIONE` per le foto ingrandite più di 2,2 volte, che potrebbero risultare sgranate, e per le foto escluse oltre le 10 slide: segnalale all'utente.
 Poi **guarda la copertina** (01.jpg) e un riepilogo di tutte le slide. Controlla che:
 - testa e piedi non siano tagliati;
-- il testo non copra il viso o un punto importante dell'outfit. In quel caso cambia `--text-y` (es. 250 per metterlo più in alto, 850 per più in basso).
+- il testo non copra il viso o un punto importante dell'outfit. In quel caso cambia `--text-y` (copertina: es. 250 per metterlo più in alto, 850 per più in basso) o `--slide-text-y` (slide interne).
 
 ### 6. Scrivi il copy
 Segui alla lettera la sezione 6 dello style guide: struttura, lessico, blocco fisso "💜🦋 E restate sintonizzate…" e hashtag fissi. Parla solo di capi che si vedono nelle foto. Se il copy cita un dettaglio che non puoi verificare dalle foto, toglilo.
@@ -68,6 +75,25 @@ Segui alla lettera la sezione 6 dello style guide: struttura, lessico, blocco fi
 3. Scrivi il testo in locale in `COPY.txt` con codifica **`utf-8-sig`** (Python: `open(p, 'w', encoding='utf-8-sig')`). Dentro: `TITOLO` + l'hook con emoji (massimo 90 caratteri), una riga vuota, `DESCRIZIONE` + il copy completo con gli hashtag. Caricalo **come file**: `base64Content` = riferimento sha256, `contentMimeType: text/plain`, `disableConversionToGoogleType: true`. ⚠️ Non usare `textContent` e non convertirlo in Google Doc: la conversione corrompe gli emoji (testato il 25/11/2026). Verifica che la dimensione su Drive (`fileSize`) sia uguale a quella del file locale.
 4. In chat mostra all'utente: il link alla cartella PRONTO, la copertina, il titolo e il copy (in un blocco di codice, così si copia con un tocco).
 
+## Indicazioni da Drive (come Serena dà istruzioni)
+Serena non usa la chat: le sue indicazioni arrivano **dalla cartella del post su Drive**. Valgono sia in modalità interattiva sia in modalità automatica. In caso di conflitto vince il file ISTRUZIONI, poi i nomi delle foto, poi le tue scelte.
+
+**1. Nomi delle foto** (le rinomina dall'app Drive del telefono):
+- **Copertina**: la foto il cui nome inizia con `COPERTINA` (maiuscole o minuscole, es. `copertina.jpg`).
+- **Ordine**: le foto il cui nome inizia con un numero (`1`, `02`, `3 - …`) vanno in quell'ordine. Le foto senza numero vanno dopo, in ordine scelto da te.
+- **Testo sulla slide**: il testo dopo ` - ` nel nome diventa il testo di quella slide. Es. `3 - il mio preferito.jpg` → slide con "il mio preferito"; `copertina - …` non ha effetto, perché la copertina ha già l'hook. Nomi di file lunghi possono arrivare troncati o con `%C3%A0` al posto delle lettere accentate: ricostruisci il testo in modo sensato. Sistema maiuscole e punteggiatura, ma non cambiare le parole.
+
+**2. File `ISTRUZIONI`** (un Google Doc o un .txt il cui nome inizia con `ISTRUZIONI`; leggilo con `read_file_content`). Testo libero, una riga per indicazione. Interpretalo con buon senso. Esempi:
+- `2 foto per slide` / `1 foto per slide` → `--layout 2` / `--layout 1`
+- `hook: …` → usa questo hook, al posto del nome cartella e delle proposte
+- `riga viola: …` → `--tag`
+- `slide finale: whatsapp` / `segui` → ignora l'alternanza
+- `testo foto 3: …` oppure `testo su tutte: …` → testi sulle slide (le foto si citano con il numero del loro nome)
+- `non usare foto 5`, `metti la 4 e la 7 nella stessa slide`, `nel copy cita il cappotto cammello`, ecc.
+Se un'indicazione non è chiara o non si può fare (es. "testo animato"), non bloccarti: fai il resto e segnalala nel riepilogo e in `NOTE.txt`.
+
+**3. Nel riepilogo / `NOTE.txt`** elenca le indicazioni di Serena che hai applicato e quelle che non hai potuto applicare, così lei capisce subito cosa è successo.
+
 ## Modalità automatica (attività programmata, nessuno in chat)
 Quando il prompt dice **"modalità automatica"**, nessuno risponderà alle domande: non fermarti ad aspettare scelte e applica queste regole al posto dei passi 1, 3 e 4.
 
@@ -75,6 +101,8 @@ Quando il prompt dice **"modalità automatica"**, nessuno risponderà alle doman
 - la data di pubblicazione è **oggi o successiva**. Se nel nome c'è la data compatta `GGMM` dopo `AA_MM_GG_` (es. `26_11_25_2611 …`), conta quella: 26/11. Altrimenti conta `AA_MM_GG`;
 - **non contengono nessuna sottocartella**: né `PRONTO`, né cartelle di lavoro Canva come "outfit senza prodotto". Se c'è una sottocartella, il post è già stato fatto, a mano o in automatico;
 - contengono almeno 3 foto.
+
+(Per far **rifare** un post, Serena cancella la cartella `PRONTO` e cambia le indicazioni: al giro successivo il post viene rifatto.)
 
 **Hook: dal nome della cartella.**
 1. Il testo dopo le date è un **hook vero** se è una frase ironica o una battuta (es. "fuori icone di stile dentro operaie a fine turno"). Allora usalo come hook n.1, sistemando solo maiuscole, punteggiatura ed emoji. Il nome della cartella su Drive può essere troncato (circa 60 caratteri) o contenere `%C3%A0` al posto delle lettere accentate: ricostruisci la frase in modo sensato.
@@ -87,7 +115,8 @@ Quando il prompt dice **"modalità automatica"**, nessuno risponderà alle doman
 
 **Slide finale.** Alternanza come al passo 4. Se non trovi un PRONTO precedente, usa `segui`.
 
-**Foto.** Scegli tu copertina e ordine (passo 2). Misura testa e piedi di ogni foto guardandola a grandezza piena (passo 5). Scarta watermark, foto sgranate e doppioni.
+**Foto.** Applica le "Indicazioni da Drive"; per tutto quello che Serena non ha indicato scegli tu copertina, ordine e layout (passo 2). Misura testa e piedi di ogni foto guardandola a grandezza piena (passo 5). Scarta watermark, foto sgranate e doppioni, salvo le foto scelte esplicitamente da Serena.
+Se nel file `ISTRUZIONI` c'è `hook: …`, usalo e salta le regole sull'hook qui sopra.
 
 **Consegna.** Come al passo 7, più un file `NOTE.txt` nella cartella `PRONTO` con:
 - l'hook usato;
@@ -99,7 +128,7 @@ Quando il prompt dice **"modalità automatica"**, nessuno risponderà alle doman
 **A fine giro** scrivi nel riepilogo finale della sessione: quali post hai preparato (con il link alla cartella PRONTO), per quali hai scritto le proposte di hook e quali hai saltato, con il motivo.
 
 ## Regole
-- Un outfit per slide. Niente collage.
+- 1 o 2 foto per slide (vedi layout), niente collage con più di 2 foto.
 - Mai inventare dati, prezzi, marchi o testimonianze. Mai promettere risultati.
 - Mai modificare o cancellare le foto originali di Serena: si scrive solo dentro `PRONTO`.
 - Se il connettore Drive rifiuta un'operazione, non riprovarla in loop: dillo all'utente e consegna i file in chat.
