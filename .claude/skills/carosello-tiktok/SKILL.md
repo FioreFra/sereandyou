@@ -81,14 +81,22 @@ Serena non usa la chat: le sue indicazioni arrivano **dalla cartella del post su
 **1. Nomi delle foto** (le rinomina dall'app Drive del telefono):
 - **Copertina**: la foto il cui nome inizia con `COPERTINA` (maiuscole o minuscole, es. `copertina.jpg`).
 - **Ordine**: le foto il cui nome inizia con un numero (`1`, `02`, `3 - …`) vanno in quell'ordine. Le foto senza numero vanno dopo, in ordine scelto da te.
-- **Testo sulla slide**: il testo dopo ` - ` nel nome diventa il testo di quella slide. Es. `3 - il mio preferito.jpg` → slide con "il mio preferito"; `copertina - …` non ha effetto, perché la copertina ha già l'hook. Nomi di file lunghi possono arrivare troncati o con `%C3%A0` al posto delle lettere accentate: ricostruisci il testo in modo sensato. Sistema maiuscole e punteggiatura, ma non cambiare le parole.
+- **Testo sulla slide**: il testo dopo ` - ` nel nome è l'**indicazione** di cosa scrivere su quella slide. Es. `3 - il mio preferito.jpg`. `copertina - …` non ha effetto, perché la copertina ha già l'hook. Nomi di file lunghi possono arrivare troncati o con `%C3%A0` al posto delle lettere accentate: ricostruisci il testo in modo sensato.
+
+**Come trattare i testi delle slide** (sia dai nomi delle foto sia dal file ISTRUZIONI):
+- Di norma sono una **traccia**: Serena dice *cosa* va detto e tu lo **migliori** nello stile dello style guide. Tono ironico e complice, al massimo circa 8 parole (meglio 3-6), al massimo 1 emoji. Mantieni sempre il **significato** e le parole chiave che ha scelto (nomi di capi, colori, battute sue). Es. "questo lo voglio" → "Questo lo voglio. Subito. 😍"; "cappotto per il lavoro" → "Il cappotto che fa il lavoro al posto tuo 💼".
+- Se il testo è **tra virgolette** (`"…"` o `«…»`), oppure se nelle ISTRUZIONI c'è `testi esatti`, usalo **parola per parola**: sistema solo gli errori di battitura evidenti.
+- Non aggiungere testo alle slide senza indicazione, a meno che nelle ISTRUZIONI ci sia una richiesta tipo `testo su tutte` o `scrivi tu i testi delle slide`.
+- In `NOTE.txt` (e nel riepilogo) riporta per ogni slide: indicazione di Serena → testo usato. Così lei vede cosa hai cambiato.
 
 **2. File `ISTRUZIONI`** (un Google Doc o un .txt il cui nome inizia con `ISTRUZIONI`; leggilo con `read_file_content`). Testo libero, una riga per indicazione. Interpretalo con buon senso. Esempi:
 - `2 foto per slide` / `1 foto per slide` → `--layout 2` / `--layout 1`
 - `hook: …` → usa questo hook, al posto del nome cartella e delle proposte
 - `riga viola: …` → `--tag`
 - `slide finale: whatsapp` / `segui` → ignora l'alternanza
-- `testo foto 3: …` oppure `testo su tutte: …` → testi sulle slide (le foto si citano con il numero del loro nome)
+- `testo foto 3: …` → testo su quella slide (le foto si citano con il numero del loro nome)
+- `testo su tutte: …` / `scrivi tu i testi delle slide: tema …` → scrivi tu un testo per ogni slide, seguendo l'indicazione
+- `testi esatti` → non migliorare i testi, usali così come sono scritti
 - `non usare foto 5`, `metti la 4 e la 7 nella stessa slide`, `nel copy cita il cappotto cammello`, ecc.
 Se un'indicazione non è chiara o non si può fare (es. "testo animato"), non bloccarti: fai il resto e segnalala nel riepilogo e in `NOTE.txt`.
 
