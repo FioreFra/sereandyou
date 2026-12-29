@@ -119,8 +119,12 @@
         return;
       }
       const requestedId = new URLSearchParams(location.search).get('id');
-      const look = (requestedId && looks[requestedId]) ? looks[requestedId] : looks[ids[0]];
+      const lookId = (requestedId && looks[requestedId]) ? requestedId : ids[0];
+      const look = looks[lookId];
       renderLook(look, products);
+      if (window.SereYouReviews) {
+        window.SereYouReviews.mountLook('look-reviews', lookId, look.nome);
+      }
     });
   });
 })();

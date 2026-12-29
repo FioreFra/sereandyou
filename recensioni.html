@@ -69,10 +69,20 @@
         <span>Acconsento al trattamento dei dati inseriti per la pubblicazione della recensione (in forma anonima o con il nome scelto) e ho letto la <a href="privacy.html">Privacy Policy</a>.</span>
       </label>
 
+      <input type="hidden" name="look" id="review-look" value="">
+
       <button type="submit" class="btn-primary">Invia la recensione</button>
       <p class="review-status" id="review-status" role="status" aria-live="polite"></p>
     </form>
   </div>
+
+  <section id="all-reviews" class="looks-wrap reviews-wrap" hidden>
+    <div class="looks-head">
+      <h2>Le vostre recensioni</h2>
+      <span data-review-count></span>
+    </div>
+    <div class="review-list"></div>
+  </section>
 
   <div class="ftr">
     <img src="assets/sereyou-logo.png" alt="Sere&amp;You" style="height:28px;width:auto;">
@@ -82,7 +92,10 @@
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="js/recensioni.js"></script>
+<script src="js/recensioni-display.js"></script>
+<script>SereYouReviews.mountAll('all-reviews');</script>
 <script type="text/javascript">
   var vglnk = {key: '9481e7cc8377655723168efb43fdb992'};
   (function(d, t) {var s = d.createElement(t);
